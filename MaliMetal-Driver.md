@@ -12,58 +12,14 @@ On real Apple devices, Metal speaks directly to Apple's own GPU architecture (Ap
 
 ## 2. Architectural Stack
 
-```mermaid
-flowchart TD
-    subgraph UI ["iOS Application & Compositing"]
-        direction TB
-        SB["SpringBoard & backboardd"]
-        CA["CoreAnimation & RenderServer"]
-        SB --> CA
-    end
-
-    subgraph API ["Apple Graphics Framework"]
-        MTL["Metal.framework<br>(MTLCreateSystemDefaultDevice)"]
-    end
-
-    subgraph ICD ["MaliMetal.bundle (Userspace ICD)"]
-        direction TB
-        subgraph Bridge ["API Translation Bridge"]
-            direction LR
-            Q["MTLCommandQueue<br>↳ VkQueue"]
-            CB["MTLCommandBuffer<br>↳ VkCommandBuffer"]
-            ENC["MTLRenderEncoder<br>↳ vkCmdDraw"]
-            TEX["MTLTexture<br>↳ VkImage"]
-        end
-        subgraph ST ["Shader Translation Engine"]
-            direction TB
-            AIR["AIR Bytecode / MSL"] --> SPIRV["SPIR-V Compiler"]
-        end
-        Bridge ~~~ ST
-    end
-
-    subgraph MESA ["Mesa 3D Graphics Library"]
-        direction TB
-        PanVK["Mesa panvk Driver<br>(Mali Valhall Compiler & Runtime)"]
-    end
-
-    subgraph KERN ["Darwin Kernel (XNU)"]
-        direction TB
-        ACC["SweetMaliAccelerator / SweetMaliUserClient<br>(Physical GPU Memory & Job Ringbuffers)"]
-        SURF["SweetSurface / IOSurface<br>(Zero-Copy Framebuffer Backing)"]
-    end
-
-    subgraph HW ["Physical Silicon (MediaTek MT6789)"]
-        direction TB
-        MALI["ARM Mali-G57 MC2 GPU<br>(2 Cores @ 950 MHz, Valhall r0p1 0x9093)"]
-        DSI["ili7835 AMOLED Panel<br>(1080x2400 @ 60 Hz HW Scanout)"]
-    end
-
-    UI --> API
-    API --> ICD
-    ICD --> MESA
-    MESA --> KERN
-    KERN --> HW
-```
+| Layer | Subsystem | Functionality & Role |
+| :--- | :--- | :--- |
+| **Compositing** | `SpringBoard` & `CoreAnimation` | Renders the iOS 16 UI using the Apple Metal pipeline |
+| **Graphics API** | Apple `Metal.framework` | Provides the native `MTLDevice` endpoint for the OS |
+| **Userspace ICD** | `MaliMetal.bundle` (`MaliMetalDevice`) | Translates Metal API calls and AIR/MSL shaders into Vulkan 1.3 |
+| **Vulkan Driver** | Mesa `panvk` | Compiles SPIR-V shaders and emits native Mali Valhall machine code |
+| **Kernel Driver** | `SweetMaliAccelerator` (XNU) | Manages SCPSYS MTCMOS power, physical memory allocations, and job rings |
+| **Hardware** | ARM Mali-G57 MC2 (MT6789) | 2 Valhall cores (`0x9093`) executing GPU command queues |
 
 ---
 
