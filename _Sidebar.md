@@ -5,6 +5,7 @@
 * [**Boot Pipeline & Shim**](Boot-and-Shim)
 * [**Display & Scanout**](Display-Pipeline)
 * [**MaliMetal Driver**](MaliMetal-Driver)
+* [**Pstore Debugging**](Pstore-Debugging-on-MediaTek)
 * [**Dual-Boot Safety**](Dual-Boot-Safety)
 
 ---
