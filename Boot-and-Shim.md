@@ -57,4 +57,4 @@ The MT6789 features 8 cores:
 * Cores 0–1: Cortex-A76 @ 2.2 GHz (`MPIDR 0x000`, `0x100`)
 * Cores 2–7: Cortex-A55 @ 2.0 GHz (`MPIDR 0x200`–`0x700`)
 
-The shim configures the boot CPU and boots all 8 cores via standard ARM PSCI `CPU_ON` calls (`0xc4000003`), providing XNU with complete multicore SMP performance.
+The shim configures the boot CPU and brings all 8 cores up via standard ARM PSCI `CPU_ON` calls (`0xc4000003`) for XNU's SMP init.

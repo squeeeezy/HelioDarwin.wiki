@@ -68,4 +68,4 @@ static void mtkDsiPush(void)
 
 * **Physical Panel Resolution:** 1080×2400 (20:9 aspect ratio, 393 ppi).
 * **iOS Viewport Emulation:** iOS 16 userland expects the native iPhone X canvas (`1125×2436`).
-* `AppleCLCD` centers the 1080×2400 panel window onto the iOS surface canvas with 16-byte alignment, ensuring that SpringBoard, UIKit elements, and status bar icons render with pixel-perfect clarity.
+* `AppleCLCD` centers the 1080×2400 panel window onto the iOS surface canvas with 16-byte alignment so SpringBoard and UIKit elements render at the correct position and scale.

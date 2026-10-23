@@ -48,7 +48,7 @@ MediaTek Little Kernel (LK) reserves a dedicated slice of physical RAM for persi
 
 In standard XNU, `kprintf()` emits characters to memory buffers or PE serial routines. In HelioDarwin, we bind the early console directly to the MTK ramoops buffer.
 
-In `bsd/dev/sweet_ufs.c` / `SweetConsole.cpp`:
+The real implementation is in `osfmk/arm64/sweet_early.c` (the snippet below is a simplified illustration, not the actual code):
 
 ```c
 #define PSTORE_RAMOOPS_BASE  0x4811f000ULL
@@ -76,7 +76,7 @@ sweet_pstore_append(const char *buf, int len)
 }
 ```
 
-Because writes use lockless atomic index increments, `sweet_pstore_append` never deadlocks, even during multi-core interrupts, double faults, or fatal panics.
+The actual ring uses the Linux `persistent_ram` header layout — `{ sig = 0x43474244 "DBGC", start = next write offset, size = valid bytes }` followed by the data — and reserves space with an atomic compare-exchange on `start` (saturating `size`). The append path takes no lock, so it is safe to call from early boot and from panic context, before a current thread exists.
 
 ---
 

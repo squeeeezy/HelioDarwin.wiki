@@ -4,7 +4,7 @@
 
 One of the greatest fears when porting an operating system to a smartphone is "bricking" the device — leaving it in an unbootable state where user data is lost or the bootloader locks up.
 
-HelioDarwin is engineered with a **non-destructive, zero-risk dual-boot architecture**. The user's primary Android installation, apps, personal data, and system partitions remain 100% untouched.
+HelioDarwin uses a non-destructive dual-boot setup: the test build is written only to slot A, so Android on slot B — its apps, data and system partitions — is left untouched. This keeps risk low, but bare-metal bring-up is never truly zero-risk; treat it as experimental.
 
 ---
 
@@ -24,7 +24,7 @@ Android normally boots and runs on **Slot B**. When we test a new HelioDarwin ke
 3. The phone reboots into Slot A and starts HelioDarwin.
 4. If the kernel encounters any issue or finishes its session, the hardware bootloader automatically decrements `tries` to 0, marks Slot A unbootable, and **instantly falls back to Android on Slot B**!
 
-It is physically impossible for a bad kernel build to brick the phone.
+Because slot A gets only one try, a bad build falls back to Android on the next reboot instead of bootlooping. The mechanism is designed to avoid soft-bricking — it is not an absolute guarantee.
 
 ---
 
@@ -33,7 +33,7 @@ It is physically impossible for a bad kernel build to brick the phone.
 When Darwin runs, hardware UART serial logs can be difficult to capture without opening the phone and soldering debug wires. 
 
 Instead, HelioDarwin mirrors all kernel `printf` and `IOLog` messages into the SoC's hardware **RAM console (`pstore`)**:
-* Address: `0x54000000` (reserved memory carveout).
+* Address: `0x4811f000` (MT6789 ramoops carveout).
 * When Darwin reboots back into Android, the kernel console buffer is preserved in RAM.
 * `boot-xnu.ps1` immediately reads `/sys/fs/pstore/console-ramoops` via ADB and saves the full trace to `xnu-<RunID>.log`.
 

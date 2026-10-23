@@ -2,6 +2,7 @@
 
 * [**Wiki Home**](Home)
 * [**Hardware Architecture**](Hardware-Architecture)
+* [**MT6789 GPU Power Sequence**](MT6789-GPU-Power-Sequence)
 * [**Boot Pipeline & Shim**](Boot-and-Shim)
 * [**Display & Scanout**](Display-Pipeline)
 * [**MaliMetal Driver**](MaliMetal-Driver)
